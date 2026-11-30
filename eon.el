@@ -3014,7 +3014,6 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
           tramp-default-method "ssh"
           tramp-copy-size-limit (* 1 1024 1024)  ; 1 MiB
           tramp-use-scp-direct-remote-copying t
-          tramp-direct-async-process t
           tramp-completion-reread-directory-timeout 60
           remote-file-name-inhibit-cache 60
           remote-file-name-inhibit-locks t
@@ -3032,11 +3031,18 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
 (setopt browse-url-secondary-browser-function #'browse-url-default-browser)
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;; - Embedded WebKit browser
+;; <https://www.gnu.org/software/emacs/manual/html_mono/emacs.html#Embedded-WebKit-Widgets>
+
+;; Browse URLs with the embedded WebKit browser
+(keymap-set ctl-z-g-map "w" #'xwidget-webkit-browse-url)
+
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;; - EWW, a built-in web browser
 ;; <https://www.gnu.org/software/emacs/manual/html_mono/eww.html#Top>
 
-;; Browse web with EWW, the built-in web browser
-(keymap-set ctl-z-g-map "w" #'browse-web)
+;; Browse URLs with EWW, the built-in web browser
+(keymap-set ctl-z-g-map "W" #'browse-web)
 
 (eon-localleader-defkeymap eww-mode eon-localleader-eww-map
   :doc "Local leader keymap for the Emacs Web Wowser"
