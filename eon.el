@@ -10,7 +10,7 @@
 ;;    ▒░▒░▒░  ▒░      ▒░ ▒░▒░▒░▒░     ▒░▒░▒░  ▒░      ▒░ ▒░      ▒░ ▒░▒░▒░▒░
 ;;
 ;;
-;; Version: 2.8.0
+;; Version: 2.8.2
 ;; URL: https://github.com/monkeyjunglejuice/emacs.onboard
 ;; Package: eon
 ;; Package-Requires: ((emacs "30.1"))
@@ -3022,27 +3022,42 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
 ;; _____________________________________________________________________________
 ;;; WEB BROWSERS
 
-;; Primary browser
-;; Prefer the built-in web browser to follow URLs
-(setopt browse-url-browser-function #'eww-browse-url)
+;; Primary browser - prefer the system default (external) browser
+(setopt browse-url-browser-function #'browse-url-default-browser)
+;; Browse URLs with the primary browser via "<leader> g w"
 
 ;; Secondary browser
-;; Use the system default browser as the alternative
-(setopt browse-url-secondary-browser-function #'browse-url-default-browser)
+;; Set the built-in EWW browser as an alternative
+(setopt browse-url-secondary-browser-function #'eww-browse-url)
+
+;; Browser selection via "<leader> u <leader> g w" or "C-u <leader> g w".
+(defun eon-browse-url (url &optional use-secondary)
+  "Browse the URL.
+If USE-SECONDARY is non-nil, use the secondary browser funciion."
+  (interactive
+   (list (read-string "URL: " (thing-at-point 'url))
+         current-prefix-arg))
+  (let ((browse-url-browser-function
+         (if use-secondary
+             browse-url-secondary-browser-function
+           browse-url-browser-function)))
+    (browse-url url)))
+
+;; Browse URLs with either primary browser "<leader> g w"
+;; or secondary browser "<leader> u <leader> g w"
+(keymap-set ctl-z-g-map "w" #'eon-browse-url)
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;; - Embedded WebKit browser
 ;; <https://www.gnu.org/software/emacs/manual/html_mono/emacs.html#Embedded-WebKit-Widgets>
 
-;; Browse URLs with the embedded WebKit browser
-(keymap-set ctl-z-g-map "w" #'xwidget-webkit-browse-url)
+(when (and (fboundp 'xwidget-webkit-browse-url)
+           (not (eon-terminalp)))
+  (keymap-set ctl-z-g-map "W" #'xwidget-webkit-browse-url))
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
-;; - EWW, a built-in web browser
+;; - EWW, a built-in quasi-text-mode web browser (images, but no JS support)
 ;; <https://www.gnu.org/software/emacs/manual/html_mono/eww.html#Top>
-
-;; Browse URLs with EWW, the built-in web browser
-(keymap-set ctl-z-g-map "W" #'browse-web)
 
 (eon-localleader-defkeymap eww-mode eon-localleader-eww-map
   :doc "Local leader keymap for the Emacs Web Wowser"
