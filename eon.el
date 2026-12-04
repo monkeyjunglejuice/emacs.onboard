@@ -557,6 +557,11 @@ When called interactively, also echo the result."
 ;; Avoid gaps in some window managers
 (setopt frame-resize-pixelwise t)
 
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; - Frame transparency
+
+;; TODO
+
 ;; _____________________________________________________________________________
 ;;; USER INTERFACE
 
