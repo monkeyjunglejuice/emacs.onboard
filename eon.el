@@ -250,8 +250,8 @@ Cancel the previous one if present."
 ;; Prevents from interrupted compilations and leftover artifacts.
 (setopt native-comp-async-query-on-exit t)
 
-;; Don't waste battery on native compilation?
-(setopt native-comp-async-on-battery-power nil)
+;; Allow native asynchronous compilation while on battery power?
+(setopt native-comp-async-on-battery-power t)
 
 ;; Following options are not set if Emacs starts via "emacs --debug-init"
 (unless init-file-debug
