@@ -1998,6 +1998,9 @@ buffer."
 ;; Show tab numbers
 (setopt tab-bar-tab-hints t)
 
+;; Show tab bar only if there is more than one tab?
+(setopt tab-bar-show 1)
+
 ;; What to do with a window whose buffer was killed?
 ;; nil = no special handling. Let `set-window-configuration' decide,
 ;; instead of displaying a placeholder buffer.
@@ -2024,9 +2027,6 @@ buffer."
 (keymap-set ctl-z-t-map "b" #'switch-to-buffer-other-tab)
 (keymap-set ctl-z-t-map "o" #'other-tab-prefix)
 (keymap-set ctl-z-t-map "p" #'project-other-tab-command)
-
-;; Enable tabs
-(tab-bar-mode 1)
 
 ;; Go back/forward trough tab layouts
 (keymap-set ctl-z-t-map "<" #'tab-bar-history-back)
