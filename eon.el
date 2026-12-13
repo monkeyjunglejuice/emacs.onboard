@@ -10,7 +10,7 @@
 ;;    ▒░▒░▒░  ▒░      ▒░ ▒░▒░▒░▒░     ▒░▒░▒░  ▒░      ▒░ ▒░      ▒░ ▒░▒░▒░▒░
 ;;
 ;;
-;; Version: 2.8.5
+;; Version: 2.8.6
 ;; URL: https://github.com/monkeyjunglejuice/emacs.onboard
 ;; Package: eon
 ;; Package-Requires: ((emacs "30.1"))
@@ -4043,18 +4043,6 @@ save with a `user-error'."
 
 ;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
 ;;; - Further settings
-
-;; Enable Flymake for Emacs Lisp
-(defun eon-elisp-flymake-maybe ()
-  "Conditionally enable `flymake-mode' for Emacs Lisp.
-Don't enable in:
-- buffers without a file, e.g. created by `pp-eval-last-sexp';
-- `lisp-interaction-mode', e.g. the *scratch* buffer."
-  (when (and buffer-file-name
-             (not (derived-mode-p 'lisp-interaction-mode)))
-    (flymake-mode 1)))
-
-(add-hook 'emacs-lisp-mode-hook #'eon-elisp-flymake-maybe)
 
 ;; Emacs Lisp evaluation: don't truncate printed lists
 (setopt eval-expression-print-length nil
