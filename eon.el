@@ -1556,9 +1556,10 @@ Some themes may come as functions -- wrap these ones in lambdas."
         modus-themes-italic-constructs nil
         modus-themes-mixed-fonts t)
 ;; Remove the border around the mode line?
-(setopt modus-themes-common-palette-overrides
-        '((border-mode-line-active bg-mode-line-active)
-          (border-mode-line-inactive bg-mode-line-inactive)))
+(with-eval-after-load 'modus-themes
+  (eon-add-to-list* 'modus-themes-common-palette-overrides
+                  '((border-mode-line-active bg-mode-line-active)
+                    (border-mode-line-inactive bg-mode-line-inactive))))
 
 ;; Customize via "M-x eon-customize-group" or via `setopt' in your init.el:
 
