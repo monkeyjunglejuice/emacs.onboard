@@ -123,7 +123,7 @@
   "Garbage collection tuning."
   :group 'eon)
 
-(defcustom eon-gcmh-high-cons-threshold (* 1024 1024 1024)  ; 1024 MiB
+(defcustom eon-gcmh-high-cons-threshold (* 512 1024 1024)  ; 512 MiB
   "High cons GC threshold.
 This should be set to a value that makes GC unlikely but does not
 cause OS paging."
@@ -2739,7 +2739,7 @@ pretending to clear it."
 (setopt eshell-banner-message ""
         eshell-scroll-to-bottom-on-input 'this
         eshell-buffer-maximum-lines 65536
-        eshell-history-size 65536
+        eshell-history-size 1024
         eshell-history-append t
         eshell-hist-ignoredups t
         eshell-cmpl-ignore-case t
