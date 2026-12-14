@@ -487,27 +487,43 @@ When called interactively, also echo the result."
         undo-strong-limit (* 12 1024 1024)  ; 12 MiB
         undo-outer-limit (* 32 1024 1024))  ; 32 MiB
 
-;; Adjust the amount of data Emacs reads from subprocesses in one chunk. Aims to
-;; increase performance for communication with async processes, e.g. language
-;; servers. Higher values come with an overhead and may have negative effects,
-;; e.g. on responsivity.
-;; - On GNU/Linux systems, the value should not exceed
-;;   /proc/sys/fs/pipe-max-size, which is usually 1 MiB. If you want to push
-;;   higher (e.g., setting read-process-output-max to > 1 MiB), you will also
-;;   need to increase the /proc/sys/fs/pipe-max-size kernel ceiling, otherwise
-;;   setting a higher value won't have a positive effect.
-;; - On MacOS/BSD, the default pipe capacity is fixed to 64 KiB; setting
-;;   `read-process-output-max' to a higher value won't have a positive effect.
-;; - On Windows there's no hard limit, the pipe capacity will be adjusted
-;;   dynamically.
-(setopt read-process-output-max (cond ((eon-linp)     (* 1 1024 1024))  ;  1 MiB
-                                      ((eon-wslp)     (* 1 1024 1024))  ;  1 MiB
-                                      ((eon-androidp) (*     64 1024))  ; 64 KiB
-                                      ((eon-bsdp)     (*     64 1024))  ; 64 KiB
-                                      ((eon-macp)     (*     64 1024))  ; 64 KiB
-                                      ((eon-winp)     (* 1 1024 1024))  ;  1 MiB
-                                      ;; Keep the default value everywhere else
-                                      (t              read-process-output-max)))
+;; Maximum amount of data Emacs reads from a process in one chunk.
+;; Applies to pipes, sockets and pseudoterminals. Larger values can improve
+;; throughput by reducing read operations and process-filter invocations,
+;; particularly for processes generating large bursts of output, e.g.
+;; language servers. Excessively large values can increase temporary memory
+;; allocation and adversely affect latency, responsiveness and throughput.
+;; The default since Emacs 30 is 64 KiB.
+;;
+;; - GNU/Linux, WSL and Android: Emacs attempts to enlarge subprocess pipe
+;;   capacities accordingly, subject to /proc/sys/fs/pipe-max-size (usually
+;;   1 MiB), kernel resource limits and process permissions. This ceiling
+;;   limits pipe capacity, not the maximum read size itself.
+;;   512 KiB balances increased throughput against allocation overhead.
+;; - macOS and BSD: Pipe capacities are managed dynamically by the kernel.
+;;   On macOS and FreeBSD, pipe capacities typically do not exceed 64 KiB.
+;;   TCP sockets, however, have substantially larger receive buffers.
+;;   On macOS, the default TCP receive buffer is 128 KiB and can grow into
+;;   the MiB range through automatic buffer tuning. Independent macOS TCP
+;;   benchmarks demonstrate improved throughput with 256 KiB I/O chunks.
+;;   We're using 256 KiB to accommodate TCP communication without excessive
+;;   allocation overhead for pipe-based communication.
+;; - Windows: Pipe capacities are managed separately, with the initial
+;;   requested capacity controlled by `w32-pipe-buffer-size' (available
+;;   only on native Windows builds). Using 512 KiB as a general-purpose
+;;   compromise between throughput and allocation overhead.
+;;
+;; Changes to `read-process-output-max' apply only to newly created processes.
+;; These values are informed by kernel implementations and empirical findings.
+(setopt read-process-output-max
+        (cond ((eon-linp)     (*    512 1024))  ; 512 KiB
+              ((eon-wslp)     (*    512 1024))  ; 512 KiB
+              ((eon-androidp) (*    512 1024))  ; 512 KiB
+              ((eon-bsdp)     (*    256 1024))  ; 256 KiB
+              ((eon-macp)     (*    256 1024))  ; 256 KiB
+              ((eon-winp)     (*    512 1024))  ; 512 KiB
+              ;; Keep the default value everywhere else
+              (t              read-process-output-max)))
 
 ;; _____________________________________________________________________________
 ;;; DEFAULT AND INITIAL FRAME
