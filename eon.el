@@ -1480,7 +1480,7 @@ Per default, the function is called by the hooks:
           (const :tag "Dark" dark)
           (const :tag "Light" light)))
 
-(defvar eon-theme--variant-active nil
+(defvar eon-theme-variant-active nil
   "Holds the information about the currently active theme variant.")
 
 (defcustom eon-theme-light-pre-load-hook nil
