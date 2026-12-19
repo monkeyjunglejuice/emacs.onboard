@@ -1447,7 +1447,7 @@ Per default, the function is called by the hooks:
   (set-face-attribute 'region nil :extend nil))
 
 ;; _____________________________________________________________________________
-;;; TOGGLE THEME
+;;; LIGHT/DARK THEME TOGGLE
 
 ;; Default/fallback definitions; don't change them here,
 ;; but set them in your 'init.el'. For examples, see THEME CONFIG.
@@ -1511,7 +1511,7 @@ Some themes may come as functions -- wrap these ones in lambdas."
   (run-hooks 'eon-theme-light-pre-load-hook)
   (cond ((symbolp eon-theme-light) (load-theme eon-theme-light t))
         ((functionp eon-theme-light) (funcall eon-theme-light)))
-  (setq eon-theme--variant-active 'light)
+  (setq eon-theme-variant-active 'light)
   (run-hooks 'eon-theme-light-post-load-hook))
 
 (defun eon-theme-load-dark ()
@@ -1522,15 +1522,15 @@ Some themes may come as functions -- wrap these ones in lambdas."
   (run-hooks 'eon-theme-dark-pre-load-hook)
   (cond ((symbolp eon-theme-dark) (load-theme eon-theme-dark t))
         ((functionp eon-theme-dark) (funcall eon-theme-dark)))
-  (setq eon-theme--variant-active 'dark)
+  (setq eon-theme-variant-active 'dark)
   (run-hooks 'eon-theme-dark-post-load-hook))
 
 (defun eon-theme-toggle ()
   "Toggle between light and dark theme."
   (interactive)
   (cond
-   ((equal eon-theme--variant-active 'light) (eon-theme-load-dark))
-   ((equal eon-theme--variant-active 'dark) (eon-theme-load-light))
+   ((equal eon-theme-variant-active 'light) (eon-theme-load-dark))
+   ((equal eon-theme-variant-active 'dark) (eon-theme-load-light))
    (t (mapc #'disable-theme custom-enabled-themes))))
 
 (defun eon-theme-load-default ()
