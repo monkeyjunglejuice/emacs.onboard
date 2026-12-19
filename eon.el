@@ -1546,6 +1546,98 @@ Some themes may come as functions -- wrap these ones in lambdas."
 (keymap-set ctl-z-x-map "t" #'eon-theme-toggle)
 
 ;; _____________________________________________________________________________
+;;; ADAPT THEME SELECTION TO SYSTEM LIGHT/DARK MODE
+
+;; MacOS
+(defun eon-theme-macos-appearance ()
+  "Return the MacOS appearance as 'light or 'dark."
+  (with-temp-buffer
+    (let ((status (call-process "/usr/bin/defaults" nil '(t nil) nil
+                                "read" "-g" "AppleInterfaceStyle")))
+      (if (and (eq status 0) (equal (buffer-string) "Dark\n"))
+          'dark
+        'light))))
+
+;; Windows
+(defun eon-theme-windows-appearance ()
+  "Return the Windows app appearance, or nil if unavailable."
+  (when (fboundp 'w32-read-registry)
+    (pcase (w32-read-registry
+            'HKCU "Software/Microsoft/Windows/CurrentVersion/Themes/Personalize"
+            "AppsUseLightTheme")
+      (0 'dark)
+      (1 'light))))
+
+;; Linux and BSD via XDG
+(defun eon-theme-xdg-appearance ()
+  "Return the XDG desktop preference, or nil if unavailable or unset."
+  (when (and (featurep 'dbusbind) (require 'dbus nil t))
+    (let ((preference
+           (condition-case nil
+               (dbus-call-method
+                :session "org.freedesktop.portal.Desktop"
+                "/org/freedesktop/portal/desktop"
+                "org.freedesktop.portal.Settings" "ReadOne"
+                :timeout 1000 "org.freedesktop.appearance" "color-scheme")
+             (dbus-error nil))))
+      (pcase preference
+        (`(1) 'dark)
+        (`(2) 'light)))))
+
+(defun eon-theme-system-appearance ()
+  "Return the desktop preference as 'light, 'dark, or nil if unknown."
+  (cond
+   ((eon-macp) (eon-theme-macos-appearance))
+   ((eon-winp) (eon-theme-windows-appearance))
+   ((or (eon-linp) (eon-bsdp)) (eon-theme-xdg-appearance))))
+
+(defun eon-theme-adapt (&optional appearance)
+  "Load the theme according to APPEARANCE, either 'light or 'dark.
+If APPEARANCE is omitted, use the desktop preference when available."
+  (interactive)
+  (pcase (or appearance (eon-theme-system-appearance))
+    ('light (eon-theme-load-light))
+    ('dark (eon-theme-load-dark))
+    (_ (eon-theme-load-default))))
+
+;; . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . .
+;;; - React to light/dark mode toggle initiated by the system
+
+;; MacOS
+;; Stock MacOS Emacs 31, doesn't expose a Lisp hook for system appearancee
+;; change initiated from MacOS. For that we'll need something from outside to
+;; trigger `eon-theme-adapt', given that Emacs server has been started (`eon.el'
+;; does that per default), so we can send emacsclient --eval "(eon-theme-adapt)"
+;; from the shell to the running Emacs. That could be done by a little
+;; Hammerspoon script in `~/.hammerspoon/init.lua', e.g.
+;;
+;;    -- Adapt the absolute path to your `emacsclient' binary:
+;;    local emacsClient = "/run/current-system/sw/bin/emacsclient"
+;;
+;;    local function updateEmacsTheme()
+;;        hs.task.new(emacsClient,
+;;                    nil,
+;;                    { "--eval", "(eon-theme-adapt)" }):start()
+;;    end
+;;
+;;    hs.settings.watchKey("emacs-theme",
+;;                         "AppleInterfaceStyle",
+;;                         updateEmacsTheme)
+;;
+;;    updateEmacsTheme()
+;;
+;; Let Emacs with system-appearance.patch (e.g. Emacs Plus) react to
+;; appearance change initiated by MacOS; no Hammerspoon needed here.
+(when (boundp 'ns-system-appearance-change-functions)
+  (add-hook 'ns-system-appearance-change-functions #'eon-theme-adapt))
+
+;; Windows
+;; MAYBE
+
+;; Linux and BSD via XDG
+;; TODO
+
+;; _____________________________________________________________________________
 ;;; THEME CONFIG
 
 ;; Set some defaults for the Modus themes; doesn't affect other themes.
@@ -1591,8 +1683,8 @@ Some themes may come as functions -- wrap these ones in lambdas."
 (add-hook 'eon-theme-dark-post-load-hook #'eon-fonts)
 (add-hook 'eon-theme-dark-post-load-hook #'eon-region-face)
 
-;; Load the theme
-(eon-theme-load-default)
+;; Load the theme matching to your system appearance during init, if possible.
+(eon-theme-adapt)
 
 ;; _____________________________________________________________________________
 ;;; DISPLAY & SCROLLING
