@@ -1683,7 +1683,7 @@ If APPEARANCE is omitted, use the desktop preference when available."
 (add-hook 'eon-theme-dark-post-load-hook #'eon-fonts)
 (add-hook 'eon-theme-dark-post-load-hook #'eon-region-face)
 
-;; Load the theme matching to your system appearance during init, if possible.
+;; Load the theme matching to the system appearance during init
 (eon-theme-adapt)
 
 ;; _____________________________________________________________________________
