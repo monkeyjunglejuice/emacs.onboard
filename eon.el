@@ -4080,7 +4080,7 @@ save with a `user-error'."
 ;; ... or do "M-x info-emacs-manual s server RET" to read it within Emacs
 
 ;; Display the name of the Emacs server process in the frame title
-;; to see easily to which server process a client is connected to.
+;; to know at once which server process a client is connected to.
 
 (with-eval-after-load 'server
 
