@@ -2999,7 +2999,7 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
   "Return the current Eshell directory for prompt display.
 
   For remote TRAMP directories, strip the TRAMP prefix and show only the
-  path on the remote host.  For local directories, abbreviate the path in
+  path on the remote host. For local directories, abbreviate the path in
   the usual Emacs way."
   (let ((dir (directory-file-name (eshell/pwd))))
     (if (file-remote-p dir)
