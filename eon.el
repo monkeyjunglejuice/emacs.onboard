@@ -2595,8 +2595,7 @@ pretending to clear it."
 (setopt remote-file-name-inhibit-delete-by-moving-to-trash nil)
 
 ;; Resolve symlinks so that operations are conducted from the file's directory?
-(setopt find-file-visit-truename t
-        vc-follow-symlinks t)
+(setopt find-file-visit-truename t)
 
 ;; Auto refresh buffers when contents change?
 (setopt global-auto-revert-non-file-buffers t
