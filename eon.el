@@ -2592,7 +2592,7 @@ pretending to clear it."
 (eon-trash-on)
 
 ;; Suppress moving remote files to the local trash when deleting?
-(setopt remote-file-name-inhibit-delete-by-moving-to-trash t)
+(setopt remote-file-name-inhibit-delete-by-moving-to-trash nil)
 
 ;; Resolve symlinks so that operations are conducted from the file's directory?
 (setopt find-file-visit-truename t
