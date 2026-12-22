@@ -10,7 +10,7 @@
 ;;    ▒░▒░▒░  ▒░      ▒░ ▒░▒░▒░▒░     ▒░▒░▒░  ▒░      ▒░ ▒░      ▒░ ▒░▒░▒░▒░
 ;;
 ;;
-;; Version: 2.8.7
+;; Version: 2.8.8
 ;; URL: https://github.com/monkeyjunglejuice/emacs.onboard
 ;; Package: eon
 ;; Package-Requires: ((emacs "30.1"))
@@ -2622,10 +2622,6 @@ pretending to clear it."
         recentf-auto-cleanup 'mode)
 ;; Turn on recent file mode to visit recently edited files
 (recentf-mode 1)
-
-;; Ignore some recently visited files?
-;; (with-eval-after-load 'recentf
-;;   (add-to-list 'recentf-exclude "^/\\(?:ssh\\|su\\|sudo\\)?:"))
 
 ;; Select from recently opened files via "<leader> f h"
 (keymap-set ctl-z-f-map "h" #'recentf-open)
