@@ -3130,6 +3130,14 @@ REGEXP. Otherwise, prompt with `completing-read' over `eshell-last-dir-ring'."
           remote-file-name-inhibit-locks t
           remote-file-name-inhibit-auto-save-visited t))
 
+(with-eval-after-load 'tramp-integration
+  (with-eval-after-load 'recentf
+    ;; Keep paths to remote files in `recentf-list' for later easy access.
+    (remove-hook 'tramp-cleanup-connection-hook
+                 #'tramp-recentf-cleanup)
+    (remove-hook 'tramp-cleanup-all-connections-hook
+                 #'tramp-recentf-cleanup-all)))
+
 ;; _____________________________________________________________________________
 ;;; WEB BROWSERS
 
